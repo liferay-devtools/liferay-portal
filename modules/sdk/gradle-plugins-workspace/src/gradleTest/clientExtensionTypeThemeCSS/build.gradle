@@ -1,11 +1,9 @@
-import com.liferay.gradle.util.FileUtil
-
 import groovy.json.JsonSlurper
 
 task runGradleTest
 
 runGradleTest {
-	dependsOn ":theme-css-with-empty-frontend-token-definition-json:createClientExtensionConfig", ":theme-css-with-frontend-token-definition-json:createClientExtensionConfig", ":theme-css-with-rtl-css-properties:createClientExtensionConfig", ":theme-css-without-frontend-token-definition-json:createClientExtensionConfig"
+	dependsOn ":theme-css-with-empty-frontend-token-definition-json:createClientExtensionConfig", ":theme-css-with-frontend-token-definition-json:createClientExtensionConfig", ":theme-css-with-hashify-disabled:createClientExtensionConfig", ":theme-css-with-rtl-css-properties:createClientExtensionConfig", ":theme-css-without-frontend-token-definition-json:createClientExtensionConfig"
 
 	doLast {
 		_testClientExtensionConfigJSON("theme-css-with-empty-frontend-token-definition-json") {
@@ -24,7 +22,7 @@ runGradleTest {
 			assert value.get("typeSettings") == ["frontendTokenDefinitionJSON={\"frontendTokenCategories\":[{\"frontendTokenSets\":[{\"frontendTokens\":[{\"defaultValue\":\"calc(3 / 4 * 100%)\",\"editorType\":\"ColorPicker\",\"label\":\"brand-color-1\",\"mappings\":[{\"type\":\"cssVariable\",\"value\":\"brand-color-1\"}],\"name\":\"brandColor1\",\"type\":\"String\"}]}]}]}"]
 		}
 
-		_testClientExtensionConfigJSON("theme-css-with-rtl-css-properties") {
+		_testClientExtensionConfigJSON("theme-css-with-hashify-disabled") {
 			value ->
 
 			assert value instanceof Map
@@ -33,13 +31,43 @@ runGradleTest {
 
 			assert typeSettings.contains("clayRTLURL=css/clay_rtl.css")
 			assert typeSettings.contains("clayURL=css/clay.css")
+			assert !typeSettings.contains("hashify")
 			assert typeSettings.contains("mainRTLURL=css/main_rtl.css")
 			assert typeSettings.contains("mainURL=css/main.css")
 
-			Project clientExtensionProject = project(":theme-css-with-rtl-css-properties")
+			Directory clientExtensionBuildDir = _getClientExtensionBuildDir("theme-css-with-hashify-disabled")
 
-			assert FileUtil.exists(clientExtensionProject, "build/liferay-client-extension-build/static/css/clay_rtl.css")
-			assert FileUtil.exists(clientExtensionProject, "build/liferay-client-extension-build/static/css/main_rtl.css")
+			Directory cssDir = clientExtensionBuildDir.dir("static/css")
+
+			FileTree cssFileTree = cssDir.asFileTree
+
+			assert cssFileTree.files*.name.sort() == ["clay.css", "clay_rtl.css", "main.css", "main_rtl.css"]
+		}
+
+		_testClientExtensionConfigJSON("theme-css-with-rtl-css-properties") {
+			value ->
+
+			assert value instanceof Map
+
+			Directory clientExtensionBuildDir = _getClientExtensionBuildDir("theme-css-with-rtl-css-properties")
+
+			Directory cssDir = clientExtensionBuildDir.dir("static/css")
+
+			FileTree cssFileTree = cssDir.asFileTree
+
+			assert cssFileTree.files.size() == 4
+
+			String typeSettings = String.valueOf(value.get("typeSettings"))
+
+			assert !typeSettings.contains("hashify")
+
+			for (String baseName in ["clay", "clay_rtl", "main", "main_rtl"]) {
+				File hashedFile = cssFileTree.matching {
+					include "${baseName}.*.css"
+				}.singleFile
+
+				assert typeSettings.contains("css/" + hashedFile.name)
+			}
 		}
 
 		_testClientExtensionConfigJSON("theme-css-without-frontend-token-definition-json") {
@@ -54,18 +82,24 @@ runGradleTest {
 	}
 }
 
-private void _testClientExtensionConfigJSON(String projectName, Closure<Void> valueClosure) {
+private Directory _getClientExtensionBuildDir(String projectName) {
 	Project clientExtensionProject = project(":${projectName}")
 
-	File clientExtensionBuildDir = new File(clientExtensionProject.buildDir, "liferay-client-extension-build")
+	DirectoryProperty buildDirectory = clientExtensionProject.layout.buildDirectory
 
-	File configJSONFile = new File(clientExtensionBuildDir, "${projectName}.client-extension-config.json")
+	return buildDirectory.dir("liferay-client-extension-build").get()
+}
 
-	assert configJSONFile.exists()
+private void _testClientExtensionConfigJSON(String projectName, Closure<Void> valueClosure) {
+	Directory clientExtensionBuildDir = _getClientExtensionBuildDir(projectName)
+
+	RegularFile clientExtensionConfigJsonRegularFile = clientExtensionBuildDir.file("${projectName}.client-extension-config.json")
+
+	assert clientExtensionConfigJsonRegularFile.asFile.exists()
 
 	JsonSlurper jsonSlurper = new JsonSlurper()
 
-	Object jsonData = jsonSlurper.parse(configJSONFile)
+	Object jsonData = jsonSlurper.parse(clientExtensionConfigJsonRegularFile.asFile)
 
 	jsonData.each {
 		key, value ->

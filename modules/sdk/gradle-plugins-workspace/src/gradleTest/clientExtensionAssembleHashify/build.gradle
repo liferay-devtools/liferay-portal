@@ -1,21 +1,71 @@
 task runGradleTest
 
 runGradleTest {
-	dependsOn ":client-extension:createClientExtensionConfig"
+	dependsOn ":client-extension:createClientExtensionConfig", ":global-css-with-absolute-url:createClientExtensionConfig", ":global-css-with-hashify-disabled:createClientExtensionConfig", ":global-css-with-hashify-enabled:createClientExtensionConfig", ":global-css-with-query-string:createClientExtensionConfig", ":theme-favicon-with-hashify-disabled:createClientExtensionConfig", ":theme-spritemap-with-hashify-disabled:createClientExtensionConfig", ":theme-spritemap-with-hashify-enabled:createClientExtensionConfig"
 
 	doLast {
-		Project clientExtensionProject = project(":client-extension")
-
-		File clientExtensionBuildDir = new File(clientExtensionProject.buildDir, "liferay-client-extension-build")
+		Directory clientExtensionBuildDir = _getClientExtensionBuildDir("client-extension")
 
 		String icoFileName = "favicon_primary.651f833c07aef3c91608d34f8fccdd3775433ee.ico"
 
-		File icoFile = new File(clientExtensionBuildDir, "static/${icoFileName}")
+		RegularFile icoRegularFile = clientExtensionBuildDir.file("static/${icoFileName}")
 
-		assert icoFile.exists()
+		assert icoRegularFile.asFile.exists()
 
-		File clientExtensionConfigJsonFile = new File(clientExtensionBuildDir, "client-extension.client-extension-config.json")
+		RegularFile clientExtensionConfigJsonRegularFile = clientExtensionBuildDir.file("client-extension.client-extension-config.json")
 
-		assert clientExtensionConfigJsonFile.text.contains("url=${icoFileName}")
+		assert clientExtensionConfigJsonRegularFile.asFile.text.contains("url=${icoFileName}")
+
+		Directory globalCSSWithAbsoluteURLClientExtensionBuildDir = _getClientExtensionBuildDir("global-css-with-absolute-url")
+
+		RegularFile globalCSSWithAbsoluteURLClientExtensionConfigJsonRegularFile = globalCSSWithAbsoluteURLClientExtensionBuildDir.file("global-css-with-absolute-url.client-extension-config.json")
+
+		assert globalCSSWithAbsoluteURLClientExtensionConfigJsonRegularFile.asFile.text.contains("url=https://cdn.example.com/main.css")
+
+		_testHashedFile("global", "css", "global-css-with-hashify-enabled")
+		_testHashedFile("global", "css", "global-css-with-query-string", "?v=1")
+		_testHashedFile("spritemap", "svg", "theme-spritemap-with-hashify-enabled")
+		_testUnhashedFile("favicon.ico", "theme-favicon-with-hashify-disabled")
+		_testUnhashedFile("global.css", "global-css-with-hashify-disabled")
+		_testUnhashedFile("spritemap.svg", "theme-spritemap-with-hashify-disabled")
 	}
+}
+
+private Directory _getClientExtensionBuildDir(String projectName) {
+	Project clientExtensionProject = project(":${projectName}")
+
+	DirectoryProperty buildDirectory = clientExtensionProject.layout.buildDirectory
+
+	return buildDirectory.dir("liferay-client-extension-build").get()
+}
+
+private void _testHashedFile(String baseName, String extension, String projectName, String queryString = "") {
+	Directory clientExtensionBuildDir = _getClientExtensionBuildDir(projectName)
+
+	Directory staticDir = clientExtensionBuildDir.dir("static")
+
+	File hashedFile = staticDir.asFileTree.singleFile
+
+	assert hashedFile.name.matches(baseName + "\\.[0-9a-f]{32,40}\\." + extension)
+
+	RegularFile clientExtensionConfigJsonRegularFile = clientExtensionBuildDir.file("${projectName}.client-extension-config.json")
+
+	assert clientExtensionConfigJsonRegularFile.asFile.text.contains("url=${hashedFile.name}${queryString}")
+}
+
+private void _testUnhashedFile(String fileName, String projectName) {
+	Directory clientExtensionBuildDir = _getClientExtensionBuildDir(projectName)
+
+	Directory staticDir = clientExtensionBuildDir.dir("static")
+
+	File unhashedFile = staticDir.asFileTree.singleFile
+
+	assert unhashedFile.name == fileName
+
+	RegularFile clientExtensionConfigJsonRegularFile = clientExtensionBuildDir.file("${projectName}.client-extension-config.json")
+
+	String text = clientExtensionConfigJsonRegularFile.asFile.text
+
+	assert !text.contains("hashifyRequired=")
+	assert text.contains("url=${fileName}")
 }
