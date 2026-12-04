@@ -7,6 +7,12 @@ set -o pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 function main {
+	rsync \
+		--archive \
+		--delete \
+		"${PWD}/../modules/test/playwright/core/" \
+		"${PWD}/liferay-sample-workspace/playwright-liferay/core"
+
 	refresh_workspaces "${PWD}"
 	refresh_workspaces "${PWD}/../../liferay-portal-master-private/workspaces"
 }
@@ -33,8 +39,13 @@ function refresh_workspaces {
 			--archive \
 			--delete \
 			--exclude .github \
+			--exclude /README.md \
+			--exclude /package.json \
+			--exclude /playwright-custom \
+			--exclude /playwright-liferay/playwright-report \
+			--exclude /playwright-liferay/test-results \
+			--exclude /yarn.lock \
 			--exclude Jenkinsfile \
-			--exclude README.md \
 			--exclude build.gradle \
 			--exclude client-extensions \
 			--exclude docker-compose-*.yaml \
@@ -44,12 +55,10 @@ function refresh_workspaces {
 			--exclude modules \
 			--exclude node_modules \
 			--exclude node_modules_cache \
-			--exclude package.json \
 			--exclude poshi \
 			--exclude quickstart \
 			--exclude test.properties \
 			--exclude themes \
-			--exclude yarn.lock \
 			"${PWD}/liferay-sample-workspace/" "${workspace_dir}"
 	done
 }
