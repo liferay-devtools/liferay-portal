@@ -162,7 +162,14 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 			if (Objects.equals(
 					clientExtension.getClassification(), "frontend")) {
 
-				_expandWildcards(clientExtension.typeSettings);
+				File clientExtensionBuildDir = new File(
+					_project.getBuildDir(), _buildDir);
+
+				File staticDir = new File(clientExtensionBuildDir, "static");
+
+				_validateURLs(clientExtension, staticDir);
+
+				_expandWildcards(clientExtension, staticDir);
 
 				pluginPackageProperties.put(
 					"Liferay-Client-Extension-Frontend", "static/");
@@ -425,15 +432,14 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		}
 	}
 
-	private void _expandWildcards(Map<String, Object> typeSettings) {
-		File clientExtensionBuildDir = new File(
-			_project.getBuildDir(), _buildDir);
-
-		File staticDir = new File(clientExtensionBuildDir, "static");
+	private void _expandWildcards(
+		ClientExtension clientExtension, File staticDir) {
 
 		if (!staticDir.exists()) {
 			return;
 		}
+
+		Map<String, Object> typeSettings = clientExtension.typeSettings;
 
 		Path staticDirPath = staticDir.toPath();
 
@@ -449,7 +455,9 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 					_isWildcardValue(currentValueString)) {
 
 					entry.setValue(
-						_getMatchingPaths(staticDirPath, (String)currentValue));
+						_getMatchingPaths(
+							staticDirPath, clientExtension.id, entry.getKey(),
+							currentValueString));
 				}
 			}
 
@@ -461,7 +469,10 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 
 			for (String value : (List<String>)currentValue) {
 				if (key.contains("url") && _isWildcardValue(value)) {
-					values.addAll(_getMatchingPaths(staticDirPath, value));
+					values.addAll(
+						_getMatchingPaths(
+							staticDirPath, clientExtension.id, entry.getKey(),
+							value));
 				}
 				else {
 					values.add(value);
@@ -555,11 +566,15 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		}
 	}
 
-	private List<String> _getMatchingPaths(Path basePath, String glob) {
+	private List<String> _getMatchingPaths(
+		Path basePath, String clientExtensionId, String key, String url) {
+
 		FileSystem fileSystem = basePath.getFileSystem();
 
 		AtomicReference<String> queryStringAtomicReference =
 			new AtomicReference<>("");
+
+		String glob = url;
 
 		int index = glob.indexOf("?");
 
@@ -584,7 +599,7 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 
 			if (matchingPaths.isEmpty()) {
 				throw new GradleException(
-					"No paths matched the glob pattern \"" + glob + "\"");
+					_getNoMatchingFileMessage(clientExtensionId, key, url));
 			}
 
 			Collections.sort(matchingPaths);
@@ -595,6 +610,15 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 			throw new GradleException(
 				"Unable to expand wildcard paths", ioException);
 		}
+	}
+
+	private String _getNoMatchingFileMessage(
+		String clientExtensionId, String key, String url) {
+
+		return StringUtil.concat(
+			"Client extension ", clientExtensionId, " property ", key,
+			" references ", url, ", which matches no file. Check that an ",
+			"\"assemble\" entry copies it into the \"static\" directory.");
 	}
 
 	private Properties _getPluginPackageProperties() {
@@ -622,6 +646,17 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		return String.format(
 			"dependencies/templates/%s/%s.tpl", classificationGrouping,
 			fileName);
+	}
+
+	private String _getWildcardURL(String path) {
+		int index = path.lastIndexOf(".");
+		int slashIndex = path.lastIndexOf("/");
+
+		if ((index == -1) || (index < slashIndex)) {
+			return path + ".*";
+		}
+
+		return path.substring(0, index) + ".*" + path.substring(index);
 	}
 
 	private void _inlineFrontendTokenDefinitionJSON(
@@ -932,6 +967,79 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		}
 
 		return "frontend";
+	}
+
+	private void _validateURL(
+		ClientExtension clientExtension, boolean hashifyRequired, String key,
+		File staticDir, String url) {
+
+		if (StringUtil.isBlank(url) || StringUtil.isUrl(url)) {
+			return;
+		}
+
+		if (_isWildcardValue(url)) {
+			if (!staticDir.exists()) {
+				throw new GradleException(
+					_getNoMatchingFileMessage(clientExtension.id, key, url));
+			}
+
+			return;
+		}
+
+		String path = url;
+
+		int index = path.indexOf("?");
+
+		if (index != -1) {
+			path = path.substring(0, index);
+		}
+
+		if (hashifyRequired) {
+			String fix =
+				"Add \"hashify\" to the \"assemble\" entry that copies it";
+
+			if (Objects.equals(clientExtension.type, "themeCSS")) {
+				fix = StringUtil.concat(
+					"Copy \"build/buildTheme/css\" into \"static/css\" with ",
+					"an \"assemble\" entry whose \"hashify\" is \"*.css\"");
+			}
+
+			throw new GradleException(
+				StringUtil.concat(
+					"Client extension ", clientExtension.id, " property ", key,
+					" references ", url, " without a wildcard. ", fix,
+					" and use a wildcard in ", key, " (for example, ",
+					_getWildcardURL(path), "), or set \"hashifyRequired: ",
+					"false\" in the client extension definition."));
+		}
+
+		File file = new File(staticDir, path);
+
+		if (!file.exists()) {
+			throw new GradleException(
+				_getNoMatchingFileMessage(clientExtension.id, key, url));
+		}
+	}
+
+	private void _validateURLs(
+		ClientExtension clientExtension, File staticDir) {
+
+		Map<String, Object> typeSettings = clientExtension.typeSettings;
+
+		boolean hashifyRequired = !Objects.equals(
+			typeSettings.remove("hashifyRequired"), Boolean.FALSE);
+
+		for (String key : clientExtension.getHashifyRequiredURLKeys()) {
+			Object value = typeSettings.get(key);
+
+			if (!(value instanceof String)) {
+				continue;
+			}
+
+			_validateURL(
+				clientExtension, hashifyRequired, key, staticDir,
+				(String)value);
+		}
 	}
 
 	private void _writeToOutputFile(
