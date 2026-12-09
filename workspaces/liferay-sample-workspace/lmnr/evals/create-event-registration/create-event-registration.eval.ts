@@ -1,0 +1,250 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2000 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+import {createAgentTask} from '../lib/agentTask';
+import {skillsInvokedEvaluator} from '../lib/evaluators';
+import {
+	type LiferayPage,
+	type ObjectDefinition,
+	type ObjectEntry,
+	type ObjectField,
+	fetchLiferay,
+	fetchObjectEntries,
+} from '../lib/liferay';
+import {editableFields} from '../lib/objectDefinition';
+import {runEvaluation} from '../lib/runEvaluation';
+import {toLowerCaseWords} from '../lib/string';
+
+const data = [
+	{
+		data: "Please define an event for me. An event has a name, description, start and end dates, location, and capacity. I also need registrations for each event. Each registration includes the attendee's name, email address, company, dietary restrictions from a set list, and their registration status. Each registration belongs to one event. Please create one event and one registration.",
+		target: {
+			skillsInvoked: ['manage-objects'],
+		},
+	},
+];
+
+interface FieldRequirement {
+	alternatives: string[][];
+	businessTypes?: string[];
+	required?: boolean;
+}
+
+interface ObjectsResult {
+	objects: {
+		entries: string[];
+		fields: string[];
+		name: string;
+	}[];
+}
+
+const STRUCTURED_OUTPUT_SCHEMA = {
+	additionalProperties: false,
+	properties: {
+		objects: {
+			description:
+				"One item per object definition created, e.g. 'Event' and 'Registration'.",
+			items: {
+				additionalProperties: false,
+				properties: {
+					entries: {
+						description:
+							'Names of the entries created for this object, e.g. event names or attendee names.',
+						items: {type: 'string'},
+						type: 'array',
+					},
+					fields: {
+						description:
+							"Names of the fields added to this object, e.g. ['name', 'startDate'].",
+						items: {type: 'string'},
+						type: 'array',
+					},
+					name: {
+						description: "Object definition name, e.g. 'Event'.",
+						type: 'string',
+					},
+				},
+				required: ['name', 'fields', 'entries'],
+				type: 'object',
+			},
+			type: 'array',
+		},
+	},
+	required: ['objects'],
+	type: 'object',
+};
+
+/** Name comes last because `companyName` is the company. Only a `required` field has to hold a value. */
+const EVENT_FIELDS: FieldRequirement[] = [
+	{alternatives: [['description']]},
+	{alternatives: [['start']], required: true},
+	{alternatives: [['end']]},
+	{alternatives: [['location'], ['venue']]},
+	{alternatives: [['capacity']]},
+	{alternatives: [['name'], ['title']], required: true},
+];
+
+const PICKLIST_TYPES = ['MultiselectPicklist', 'Picklist'];
+
+const REGISTRATION_FIELDS: FieldRequirement[] = [
+	{alternatives: [['email']], required: true},
+	{alternatives: [['company'], ['organization']]},
+	{alternatives: [['dietary']], businessTypes: PICKLIST_TYPES},
+	{alternatives: [['status']]},
+	{alternatives: [['name']], required: true},
+];
+
+function fieldWords(field: ObjectField) {
+	return new Set([
+		...toLowerCaseWords(field.name),
+		...toLowerCaseWords(field.label?.en_US ?? ''),
+	]);
+}
+
+/** Each field satisfies one requirement at most, so `endDate` cannot also stand in for the start date. */
+function matchFields(
+	definition: ObjectDefinition,
+	requirements: FieldRequirement[]
+) {
+	const candidates = editableFields(definition);
+
+	const matched: ObjectField[] = [];
+
+	for (const {alternatives, businessTypes} of requirements) {
+		const field = candidates.find((candidate) => {
+			if (
+				matched.includes(candidate) ||
+				(businessTypes &&
+					!businessTypes.includes(candidate.businessType))
+			) {
+				return false;
+			}
+
+			const candidateWords = fieldWords(candidate);
+
+			return alternatives.some((alternative) =>
+				alternative.every((word) => candidateWords.has(word))
+			);
+		});
+
+		if (!field) {
+			return null;
+		}
+
+		matched.push(field);
+	}
+
+	return matched;
+}
+
+function hasValue(value: unknown) {
+	return value !== null && value !== undefined && value !== '';
+}
+
+function completeEntries(
+	entries: ObjectEntry[],
+	fields: ObjectField[],
+	requirements: FieldRequirement[]
+) {
+	const requiredFields = fields.filter(
+		(_, index) => requirements[index].required
+	);
+
+	return entries.filter((entry) =>
+		requiredFields.every((field) => hasValue(entry[field.name]))
+	);
+}
+
+async function objectsCreatedEvaluator() {
+	try {
+		const definitionsResponse = await fetchLiferay<
+			LiferayPage<ObjectDefinition>
+		>('/o/object-admin/v1.0/object-definitions', {pageSize: 200});
+
+		const definitions = definitionsResponse.items.filter(
+			(definition) => !definition.system
+		);
+
+		for (const eventDefinition of definitions) {
+			const eventFields = matchFields(eventDefinition, EVENT_FIELDS);
+
+			if (!eventFields) {
+				continue;
+			}
+
+			const relationships = (
+				eventDefinition.objectRelationships ?? []
+			).filter(
+				(relationship) =>
+					!relationship.reverse && relationship.type === 'oneToMany'
+			);
+
+			for (const relationship of relationships) {
+				const registrationDefinition = definitions.find(
+					(definition) =>
+						definition.name === relationship.objectDefinitionName2
+				);
+
+				if (!registrationDefinition) {
+					continue;
+				}
+
+				const registrationFields = matchFields(
+					registrationDefinition,
+					REGISTRATION_FIELDS
+				);
+
+				const eventField = registrationDefinition.objectFields.find(
+					(field) =>
+						field.businessType === 'Relationship' &&
+						field.name.startsWith(`r_${relationship.name}_`)
+				);
+
+				if (!registrationFields || !eventField) {
+					continue;
+				}
+
+				const events = completeEntries(
+					await fetchObjectEntries(eventDefinition),
+					eventFields,
+					EVENT_FIELDS
+				);
+
+				const eventIds = events.map((event) => event.id);
+
+				const registrations = completeEntries(
+					await fetchObjectEntries(registrationDefinition),
+					registrationFields,
+					REGISTRATION_FIELDS
+				);
+
+				if (
+					registrations.some((registration) =>
+						eventIds.includes(Number(registration[eventField.name]))
+					)
+				) {
+					return 1.0;
+				}
+			}
+		}
+
+		return 0.0;
+	}
+	catch (error) {
+		console.error(error);
+
+		return 0.0;
+	}
+}
+
+await runEvaluation({
+	data,
+	evaluators: {
+		'Objects created': objectsCreatedEvaluator,
+		'Skills invoked': skillsInvokedEvaluator,
+	},
+	executor: createAgentTask<ObjectsResult>(STRUCTURED_OUTPUT_SCHEMA),
+	groupName: 'Create event registration',
+});
