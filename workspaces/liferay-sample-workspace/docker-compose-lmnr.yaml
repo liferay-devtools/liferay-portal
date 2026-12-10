@@ -76,9 +76,9 @@ services:
             QUICKWIT_SEARCH_URL: http://lmnr-quickwit:7280
         image: ghcr.io/lmnr-ai/app-server:v0.2.5
         ports:
-            -   "127.0.0.1:9000:8000"
-            -   "127.0.0.1:9001:8001"
-            -   "127.0.0.1:9002:8002"
+            -   127.0.0.1:9000:8000
+            -   127.0.0.1:9001:8001
+            -   127.0.0.1:9002:8002
         pull_policy: always
         volumes:
             -   init-secrets:/run/lmnr-secrets:ro
@@ -148,7 +148,7 @@ services:
             QUICKWIT_SEARCH_URL: http://lmnr-quickwit:7280
         image: ghcr.io/lmnr-ai/frontend:v0.2.5
         ports:
-            -   "127.0.0.1:9667:5667"
+            -   127.0.0.1:9667:5667
         pull_policy: always
         volumes:
             -   init-secrets:/run/lmnr-secrets:ro
@@ -201,7 +201,7 @@ services:
             timeout: 5s
         image: postgres:16
         ports:
-            -   "127.0.0.1:9433:5432"
+            -   127.0.0.1:9433:5432
         pull_policy: always
         volumes:
             -   init-secrets:/run/lmnr-secrets:ro
@@ -223,8 +223,8 @@ services:
         # 9280 serves the REST API and the UI, and 9281 serves OTLP over gRPC.
 
         ports:
-            -   "127.0.0.1:9280:7280"
-            -   "127.0.0.1:9281:7281"
+            -   127.0.0.1:9280:7280
+            -   127.0.0.1:9281:7281
         pull_policy: build
         volumes:
             -   quickwit-data:/quickwit/qwdata
