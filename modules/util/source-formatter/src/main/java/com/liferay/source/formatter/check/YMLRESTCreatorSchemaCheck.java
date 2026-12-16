@@ -5,7 +5,9 @@
 
 package com.liferay.source.formatter.check;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,22 +39,40 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 			}
 		}
 
-		matcher = _creatorSchemaPattern.matcher(content);
+		String[] lines = content.split("\n");
 
-		if (matcher.find()) {
-			addMessage(
-				fileName,
-				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
-					"instead of declaring a local copy, see LPD-120191",
-				getLineNumber(content, matcher.start()));
-		}
+		for (int i = 0; i < lines.length; i++) {
+			String trimmedLine = StringUtil.trim(lines[i]);
 
-		matcher = _creatorReferencePattern.matcher(content);
+			if (trimmedLine.equals("Creator:")) {
+				addMessage(
+					fileName,
+					"Use \"$ref\" to the \"Creator\" schema of " +
+						"headless-delivery instead of declaring a local " +
+							"copy, see LPD-120191",
+					i + 1);
 
-		while (matcher.find()) {
-			String path = matcher.group(1);
+				continue;
+			}
 
-			if (path.isEmpty() ||
+			if (!trimmedLine.startsWith("$ref:")) {
+				continue;
+			}
+
+			String value = StringUtil.unquote(
+				StringUtil.trim(trimmedLine.substring(5)));
+
+			int index = value.indexOf(CharPool.POUND);
+
+			if (index <= 0) {
+				continue;
+			}
+
+			String name = value.substring(index + 1);
+			String path = value.substring(0, index);
+
+			if ((!name.equals("Creator") &&
+				 !name.equals("/components/schemas/Creator")) ||
 				path.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML)) {
 
 				continue;
@@ -64,7 +84,7 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 					"Use \"$ref\" to the \"Creator\" schema of ",
 					"headless-delivery instead of \"", path,
 					"\", see LPD-120191"),
-				getLineNumber(content, matcher.start()));
+				i + 1);
 		}
 
 		return content;
@@ -73,13 +93,8 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 	private static final String _ALLOWED_FILE_NAMES_KEY = "allowedFileNames";
 
 	private static final String _HEADLESS_DELIVERY_REST_OPENAPI_YAML =
-		"/headless-delivery-impl/rest-openapi.yaml";
+		"/headless-delivery/headless-delivery-impl/rest-openapi.yaml";
 
-	private static final Pattern _creatorReferencePattern = Pattern.compile(
-		"\\$ref: *\"?([^\"#\\s]*)#(?:/components/schemas/)?Creator\"?$",
-		Pattern.MULTILINE);
-	private static final Pattern _creatorSchemaPattern = Pattern.compile(
-		"^ {8}Creator:$", Pattern.MULTILINE);
 	private static final Pattern _restOpenAPIFileNamePattern = Pattern.compile(
 		"/rest-openapi[^/]*\\.yaml$");
 
