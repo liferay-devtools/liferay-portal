@@ -19,14 +19,16 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 	protected String doProcess(
 		String fileName, String absolutePath, String content) {
 
-		if (!fileName.endsWith("/rest-openapi.yaml") ||
+		Matcher matcher = _restOpenAPIFileNamePattern.matcher(fileName);
+
+		if (!matcher.find() ||
 			absolutePath.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML) ||
 			isExcludedPath(_REST_CREATOR_SCHEMA_EXCLUDES, absolutePath)) {
 
 			return content;
 		}
 
-		Matcher matcher = _creatorSchemaPattern.matcher(content);
+		matcher = _creatorSchemaPattern.matcher(content);
 
 		if (matcher.find()) {
 			addMessage(
@@ -70,5 +72,7 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 		Pattern.MULTILINE);
 	private static final Pattern _creatorSchemaPattern = Pattern.compile(
 		"^ {8}Creator:$", Pattern.MULTILINE);
+	private static final Pattern _restOpenAPIFileNamePattern = Pattern.compile(
+		"/rest-openapi[^/]*\\.yaml$");
 
 }

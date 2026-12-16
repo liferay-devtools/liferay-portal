@@ -1,0 +1,18 @@
+components:
+    schemas:
+        Creator:
+            properties:
+                id:
+                    format: int64
+                    type: integer
+            type: object
+        Foo:
+            properties:
+                creator:
+                    allOf:
+                        -   $ref: "#/components/schemas/Creator"
+                    readOnly: true
+                id:
+                    format: int64
+                    type: integer
+            type: object

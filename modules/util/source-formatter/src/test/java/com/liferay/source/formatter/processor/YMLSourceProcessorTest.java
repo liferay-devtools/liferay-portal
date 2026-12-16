@@ -101,6 +101,11 @@ public class YMLSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"instead of declaring a local copy, see LPD-120191",
 				12
 			));
+		test(
+			"restcreatorschema/headless-foo-impl/rest-openapi-v2.0.testyaml",
+			"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
+				"instead of declaring a local copy, see LPD-120191",
+			3);
 	}
 
 	@Test
