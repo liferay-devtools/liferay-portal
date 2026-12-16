@@ -22,10 +22,17 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 		Matcher matcher = _restOpenAPIFileNamePattern.matcher(fileName);
 
 		if (!matcher.find() ||
-			absolutePath.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML) ||
-			isExcludedPath(_REST_CREATOR_SCHEMA_EXCLUDES, absolutePath)) {
+			absolutePath.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML)) {
 
 			return content;
+		}
+
+		for (String allowedFileName :
+				getAttributeValues(_ALLOWED_FILE_NAMES_KEY, absolutePath)) {
+
+			if (absolutePath.endsWith(allowedFileName)) {
+				return content;
+			}
 		}
 
 		matcher = _creatorSchemaPattern.matcher(content);
@@ -61,11 +68,10 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 		return content;
 	}
 
+	private static final String _ALLOWED_FILE_NAMES_KEY = "allowedFileNames";
+
 	private static final String _HEADLESS_DELIVERY_REST_OPENAPI_YAML =
 		"/headless-delivery-impl/rest-openapi.yaml";
-
-	private static final String _REST_CREATOR_SCHEMA_EXCLUDES =
-		"rest.creator.schema.excludes";
 
 	private static final Pattern _creatorReferencePattern = Pattern.compile(
 		"\\$ref: *\"?([^\"#\\s]*)#(?:/components/schemas/)?Creator\"?$",
