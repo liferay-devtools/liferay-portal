@@ -1,0 +1,26 @@
+components:
+    schemas:
+        Bar:
+            properties:
+                creator:
+                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    readOnly: true
+                id:
+                    format: int64
+                    type: integer
+            type: object
+        Creator:
+            properties:
+                id:
+                    format: int64
+                    type: integer
+            type: object
+        Foo:
+            properties:
+                creator:
+                    $ref: ../../headless-delivery/headless-delivery-impl/rest-openapi.yaml#Creator
+                    readOnly: true
+                id:
+                    format: int64
+                    type: integer
+            type: object
