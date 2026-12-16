@@ -2470,6 +2470,10 @@
 			<description name="Checks that commit message should contain the schematized breaking changes." />
 			<property name="enabled" value="false" />
 		</check>
+		<check name="YMLRESTCreatorSchemaCheck">
+			<category name="Bug Prevention" />
+			<description name="Checks that REST APIs reference the `Creator` schema of headless-delivery instead of declaring their own." />
+		</check>
 		<check name="YMLStylingCheck">
 			<category name="Styling" />
 			<description name="Applies rules to enforce consistency in code style." />
