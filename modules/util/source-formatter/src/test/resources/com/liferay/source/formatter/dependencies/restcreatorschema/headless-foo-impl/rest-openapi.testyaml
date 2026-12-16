@@ -24,3 +24,12 @@ components:
                     format: int64
                     type: integer
             type: object
+        Qux:
+            properties:
+                creator:
+                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#/components/schemas/Creator
+                    readOnly: true
+                id:
+                    format: int64
+                    type: integer
+            type: object

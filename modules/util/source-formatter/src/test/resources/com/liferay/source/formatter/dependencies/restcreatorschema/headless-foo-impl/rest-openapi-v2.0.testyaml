@@ -1,5 +1,12 @@
 components:
     schemas:
+        Bar:
+            properties:
+                creator:
+                    allOf:
+                        -   $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    readOnly: true
+            type: object
         Creator:
             properties:
                 id:
