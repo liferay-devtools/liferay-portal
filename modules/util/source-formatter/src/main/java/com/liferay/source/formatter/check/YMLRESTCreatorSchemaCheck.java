@@ -19,11 +19,13 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 	protected String doProcess(
 		String fileName, String absolutePath, String content) {
 
+		if (absolutePath.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML)) {
+			return content;
+		}
+
 		Matcher matcher = _restOpenAPIFileNamePattern.matcher(fileName);
 
-		if (!matcher.find() ||
-			absolutePath.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML)) {
-
+		if (!matcher.find()) {
 			return content;
 		}
 
