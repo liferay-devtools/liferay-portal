@@ -79,6 +79,9 @@ public class WorkspaceExtension {
 		_dockerImageLiferay = _getProperty(settings, "docker.image.liferay");
 		_dockerLocalRegistryAddress = _getProperty(
 			settings, "docker.local.registry.address");
+		_dockerPortalRemoteAccessEnabled = _getProperty(
+			settings, "docker.portal.remote.access.enabled",
+			_DOCKER_PORTAL_REMOTE_ACCESS_ENABLED);
 		_dockerPullPolicy = _getProperty(
 			settings, "docker.pull.policy", _DOCKER_PULL_POLICY);
 		_dockerUserAccessToken = _getProperty(
@@ -319,6 +322,10 @@ public class WorkspaceExtension {
 		return GradleUtil.toBoolean(_bundleDistIncludeMetadata);
 	}
 
+	public boolean isDockerPortalRemoteAccessEnabled() {
+		return GradleUtil.toBoolean(_dockerPortalRemoteAccessEnabled);
+	}
+
 	public ProjectConfigurator propertyMissing(String name) {
 		for (ProjectConfigurator projectConfigurator : _projectConfigurators) {
 			if (name.equals(projectConfigurator.getName())) {
@@ -377,6 +384,12 @@ public class WorkspaceExtension {
 		Object dockerLocalRegistryAddress) {
 
 		_dockerLocalRegistryAddress = dockerLocalRegistryAddress;
+	}
+
+	public void setDockerPortalRemoteAccessEnabled(
+		Object dockerPortalRemoteAccessEnabled) {
+
+		_dockerPortalRemoteAccessEnabled = dockerPortalRemoteAccessEnabled;
 	}
 
 	public void setDockerPullPolicy(Object dockerPullPolicy) {
@@ -466,6 +479,8 @@ public class WorkspaceExtension {
 	private static final File _DOCKER_DIR = new File(
 		Project.DEFAULT_BUILD_DIR_NAME + File.separator + "docker");
 
+	private static final boolean _DOCKER_PORTAL_REMOTE_ACCESS_ENABLED = false;
+
 	private static final boolean _DOCKER_PULL_POLICY = true;
 
 	private static final String _NODE_PACKAGE_MANAGER = "yarn";
@@ -483,6 +498,7 @@ public class WorkspaceExtension {
 	private Object _dockerImageId;
 	private Object _dockerImageLiferay;
 	private Object _dockerLocalRegistryAddress;
+	private Object _dockerPortalRemoteAccessEnabled;
 	private Object _dockerPullPolicy;
 	private Object _dockerUserAccessToken;
 	private Object _dockerUserName;

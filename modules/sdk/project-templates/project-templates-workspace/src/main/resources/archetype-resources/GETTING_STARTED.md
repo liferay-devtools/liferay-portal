@@ -177,6 +177,9 @@ liferay.workspace.dir.excludes.globs=\
 $h4 liferay.workspace.docker.local.registry.address
 Set this to the host and port of the local Docker registry. This enables the user to interact with a Docker registry other than DockerHub (e.g. myregistryaddress.org:5000).
 
+$h4 liferay.workspace.docker.portal.remote.access.enabled
+Set this to `true` to expose the Docker container's port 8080 to other machines. The default value is `false`.
+
 $h4 liferay.workspace.docker.pull.policy
 Set this to `false` to pull the user's local Docker cache first. The default value is `true`.
 

@@ -591,9 +591,11 @@ public class RootProjectConfigurator implements Plugin<Project> {
 		ListProperty<String> portBindingsListProperty =
 			hostConfig.getPortBindings();
 
-		portBindingsListProperty.add("8000:8000");
-		portBindingsListProperty.add("8080:8080");
-		portBindingsListProperty.add("11311:11311");
+		portBindingsListProperty.add("127.0.0.1:8000:8000");
+		portBindingsListProperty.add(
+			workspaceExtension.isDockerPortalRemoteAccessEnabled() ?
+				"8080:8080" : "127.0.0.1:8080:8080");
+		portBindingsListProperty.add("127.0.0.1:11311:11311");
 
 		dockerCreateContainer.targetImageId(
 			new Callable<String>() {
