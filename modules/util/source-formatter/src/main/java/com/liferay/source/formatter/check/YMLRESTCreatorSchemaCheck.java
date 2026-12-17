@@ -25,9 +25,7 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 
 		String shortFileName = SourceUtil.getShortFileName(fileName);
 
-		if (!shortFileName.startsWith("rest-openapi") ||
-			!shortFileName.endsWith(".yaml")) {
-
+		if (!shortFileName.matches("rest-openapi(-v[\\d.]+)?\\.yaml")) {
 			return content;
 		}
 
