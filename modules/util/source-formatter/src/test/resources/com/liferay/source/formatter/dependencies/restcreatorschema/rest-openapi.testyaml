@@ -10,6 +10,16 @@ components:
                     format: int64
                     type: integer
             type: object
+        Baz:
+            properties:
+                creator:
+                    allOf:
+                        -   $ref: "#/components/schemas/Creator"
+                    readOnly: true
+                id:
+                    format: int64
+                    type: integer
+            type: object
         Creator:
             properties:
                 id:
