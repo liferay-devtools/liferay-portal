@@ -8,9 +8,7 @@ package com.liferay.source.formatter.check;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.StringUtil;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import com.liferay.source.formatter.check.util.SourceUtil;
 
 /**
  * @author Alan Huang
@@ -25,9 +23,11 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 			return content;
 		}
 
-		Matcher matcher = _restOpenAPIFileNamePattern.matcher(fileName);
+		String shortFileName = SourceUtil.getShortFileName(fileName);
 
-		if (!matcher.find()) {
+		if (!shortFileName.startsWith("rest-openapi") ||
+			!shortFileName.endsWith(".yaml")) {
+
 			return content;
 		}
 
@@ -94,8 +94,5 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 
 	private static final String _HEADLESS_DELIVERY_REST_OPENAPI_YAML =
 		"/headless-delivery/headless-delivery-impl/rest-openapi.yaml";
-
-	private static final Pattern _restOpenAPIFileNamePattern = Pattern.compile(
-		"/rest-openapi[^/]*\\.yaml$");
 
 }
