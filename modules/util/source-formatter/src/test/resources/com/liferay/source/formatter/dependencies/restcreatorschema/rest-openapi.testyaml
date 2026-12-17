@@ -3,7 +3,8 @@ components:
         Bar:
             properties:
                 creator:
-                    $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
+                    allOf:
+                        -   $ref: ../../headless-admin-user/headless-admin-user-impl/rest-openapi.yaml#Creator
                     readOnly: true
                 id:
                     format: int64

@@ -92,16 +92,16 @@ public class YMLSourceProcessorTest extends BaseSourceProcessorTestCase {
 				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
 					"instead of \"../../headless-admin-user/headless-admin-" +
 						"user-impl/rest-openapi.yaml\", see LPD-120191",
-				6
+				7
 			).addExpectedMessage(
 				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
 					"instead of declaring a local copy, see LPD-120191",
-				12
+				13
 			).addExpectedMessage(
 				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
 					"instead of \"../../headless-admin-user/headless-admin-" +
 						"user-impl/rest-openapi.yaml\", see LPD-120191",
-				30
+				31
 			));
 	}
 
