@@ -39,10 +39,12 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 			}
 		}
 
-		String[] lines = content.split("\n");
+		int lineNumber = 0;
 
-		for (int i = 0; i < lines.length; i++) {
-			String trimmedLine = StringUtil.trim(lines[i]);
+		for (String line : content.split("\n")) {
+			lineNumber++;
+
+			String trimmedLine = StringUtil.trim(line);
 
 			if (trimmedLine.equals("Creator:")) {
 				addMessage(
@@ -50,7 +52,7 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 					"Use \"$ref\" to the \"Creator\" schema of " +
 						"headless-delivery instead of declaring a local " +
 							"copy, see LPD-120191",
-					i + 1);
+					lineNumber);
 
 				continue;
 			}
@@ -82,7 +84,7 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 					"Use \"$ref\" to the \"Creator\" schema of " +
 						"headless-delivery instead of the local copy, see " +
 							"LPD-120191",
-					i + 1);
+					lineNumber);
 
 				continue;
 			}
@@ -99,7 +101,7 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 					"Use \"$ref\" to the \"Creator\" schema of ",
 					"headless-delivery instead of \"", path,
 					"\", see LPD-120191"),
-				i + 1);
+				lineNumber);
 		}
 
 		return content;
