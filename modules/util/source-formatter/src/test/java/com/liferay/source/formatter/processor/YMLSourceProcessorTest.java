@@ -95,10 +95,6 @@ public class YMLSourceProcessorTest extends BaseSourceProcessorTestCase {
 				7
 			).addExpectedMessage(
 				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
-					"instead of the local copy, see LPD-120191",
-				17
-			).addExpectedMessage(
-				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
 					"instead of declaring a local copy, see LPD-120191",
 				23
 			).addExpectedMessage(

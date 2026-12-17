@@ -66,32 +66,17 @@ public class YMLRESTCreatorSchemaCheck extends BaseFileCheck {
 
 			int index = value.indexOf(CharPool.POUND);
 
-			if (index < 0) {
+			if (index <= 0) {
 				continue;
 			}
 
 			String name = value.substring(index + 1);
-
-			if (!name.equals("Creator") &&
-				!name.equals("/components/schemas/Creator")) {
-
-				continue;
-			}
-
-			if (index == 0) {
-				addMessage(
-					fileName,
-					"Use \"$ref\" to the \"Creator\" schema of " +
-						"headless-delivery instead of the local copy, see " +
-							"LPD-120191",
-					lineNumber);
-
-				continue;
-			}
-
 			String path = value.substring(0, index);
 
-			if (path.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML)) {
+			if ((!name.equals("Creator") &&
+				 !name.equals("/components/schemas/Creator")) ||
+				path.endsWith(_HEADLESS_DELIVERY_REST_OPENAPI_YAML)) {
+
 				continue;
 			}
 
