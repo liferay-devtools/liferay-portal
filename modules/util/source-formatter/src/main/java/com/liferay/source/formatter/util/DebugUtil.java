@@ -5,10 +5,10 @@
 
 package com.liferay.source.formatter.util;
 
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.source.formatter.check.util.SourceUtil;
 
 import difflib.Chunk;
 import difflib.Delta;
@@ -79,16 +79,7 @@ public class DebugUtil {
 
 		System.out.println(sb.toString());
 
-		String shortFileName = null;
-
-		int pos = fileName.lastIndexOf(CharPool.SLASH);
-
-		if (pos == -1) {
-			shortFileName = fileName;
-		}
-		else {
-			shortFileName = fileName.substring(pos + 1);
-		}
+		String shortFileName = SourceUtil.getShortFileName(fileName);
 
 		for (Delta<String> delta : patch.getDeltas()) {
 			_printDelta(delta, shortFileName);

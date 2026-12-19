@@ -84,6 +84,28 @@ public class YMLSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testRESTCreatorSchema() throws Exception {
+		test(
+			SourceProcessorTestParameters.create(
+				"restcreatorschema/rest-openapi.testyaml"
+			).addExpectedMessage(
+				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
+					"instead of \"../../headless-admin-user/headless-admin-" +
+						"user-impl/rest-openapi.yaml\", see LPD-120191",
+				7
+			).addExpectedMessage(
+				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
+					"instead of declaring a local copy, see LPD-120191",
+				23
+			).addExpectedMessage(
+				"Use \"$ref\" to the \"Creator\" schema of headless-delivery " +
+					"instead of \"../../headless-admin-user/headless-admin-" +
+						"user-impl/rest-openapi.yaml\", see LPD-120191",
+				41
+			));
+	}
+
+	@Test
 	public void testSortDefinitions() throws Exception {
 		test("SortDefinitions.testyaml");
 	}

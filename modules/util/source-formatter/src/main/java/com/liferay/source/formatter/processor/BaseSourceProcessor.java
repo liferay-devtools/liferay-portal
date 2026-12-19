@@ -380,6 +380,10 @@ public abstract class BaseSourceProcessor implements SourceProcessor {
 			forceIncludeAllFiles);
 	}
 
+	protected int getOriginalLineNumber(String content, int lineNumber) {
+		return lineNumber;
+	}
+
 	protected List<String> getPluginsInsideModulesDirectoryNames() {
 		return _pluginsInsideModulesDirectoryNames;
 	}
@@ -773,6 +777,23 @@ public abstract class BaseSourceProcessor implements SourceProcessor {
 
 		for (SourceFormatterMessage sourceFormatterMessage :
 				sourceChecksResult.getSourceFormatterMessages()) {
+
+			int lineNumber = sourceFormatterMessage.getLineNumber();
+
+			if (lineNumber > 0) {
+				int originalLineNumber = getOriginalLineNumber(
+					content, lineNumber);
+
+				if (originalLineNumber != lineNumber) {
+					sourceFormatterMessage = new SourceFormatterMessage(
+						sourceFormatterMessage.getFileName(),
+						sourceFormatterMessage.getMessage(),
+						sourceFormatterMessage.getCheckType(),
+						sourceFormatterMessage.getCheckName(),
+						sourceFormatterMessage.getDocumentationURLString(),
+						originalLineNumber);
+				}
+			}
 
 			processMessage(fileName, sourceFormatterMessage);
 		}
