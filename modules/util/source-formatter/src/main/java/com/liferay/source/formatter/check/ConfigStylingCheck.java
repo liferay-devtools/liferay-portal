@@ -9,6 +9,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.tools.ToolsUtil;
+import com.liferay.source.formatter.check.util.SourceUtil;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,9 +23,7 @@ public class ConfigStylingCheck extends BaseFileCheck {
 	protected String doProcess(
 		String fileName, String absolutePath, String content) {
 
-		int index = fileName.lastIndexOf(StringPool.SLASH);
-
-		String shortFileName = fileName.substring(index + 1);
+		String shortFileName = SourceUtil.getShortFileName(fileName);
 
 		if (!shortFileName.endsWith(".config") ||
 			!shortFileName.startsWith("com.liferay.")) {

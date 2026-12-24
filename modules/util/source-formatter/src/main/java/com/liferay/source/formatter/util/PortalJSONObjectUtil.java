@@ -363,10 +363,8 @@ public class PortalJSONObjectUtil {
 		}
 
 		if (xmlDefinitionJSONObject.length() > 0) {
-			int x = fileName.lastIndexOf(StringPool.SLASH);
-
 			xmlDefinitionsJSONObject.put(
-				fileName.substring(x + 1), xmlDefinitionJSONObject);
+				SourceUtil.getShortFileName(fileName), xmlDefinitionJSONObject);
 		}
 
 		return xmlDefinitionsJSONObject;

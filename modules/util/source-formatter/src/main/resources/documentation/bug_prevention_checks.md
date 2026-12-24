@@ -281,3 +281,4 @@ XMLSuppressionsFileCheck | .action, .function, .jelly, .jrxml, .macro, .pom, .pr
 XMLTagAttributesCheck | .action, .function, .html, .jelly, .jrxml, .macro, .path, .pom, .project, .properties, .qti, .svg, .testcase, .toggle, .tpl, .wsdl, .xlf, .xml, or .xsd | Performs several checks on tag attributes. |
 XMLWebFileCheck | .action, .function, .jelly, .jrxml, .macro, .pom, .project, .properties, .qti, .svg, .testcase, .toggle, .tpl, .wsdl, .xlf, .xml, or .xsd | Performs several checks on `web.xml` file. |
 YMLRESTConfigFileBreakingChangeCommitMessageCheck | .gotmpl, .tpl, .yaml, or .yml | Checks that commit message should contain the schematized breaking changes. |
+YMLRESTCreatorSchemaCheck | .gotmpl, .tpl, .yaml, or .yml | Checks that REST APIs reference the `Creator` schema of headless-delivery instead of declaring their own. |

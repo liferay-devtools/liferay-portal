@@ -8,5 +8,6 @@ YMLDefinitionOrderCheck | [Styling](styling_checks.md#styling-checks) | Sorts de
 YMLEmptyLinesCheck | [Styling](styling_checks.md#styling-checks) | Finds missing and unnecessary empty lines. |
 YMLIndentationCheck | [Styling](styling_checks.md#styling-checks) | Finds incorrect indentation in YAML files. |
 YMLRESTConfigFileBreakingChangeCommitMessageCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that commit message should contain the schematized breaking changes. |
+YMLRESTCreatorSchemaCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | Checks that REST APIs reference the `Creator` schema of headless-delivery instead of declaring their own. |
 YMLStylingCheck | [Styling](styling_checks.md#styling-checks) | Applies rules to enforce consistency in code style. |
 YMLWhitespaceCheck | [Styling](styling_checks.md#styling-checks) | Finds missing and unnecessary whitespace in `.yml` files. |
