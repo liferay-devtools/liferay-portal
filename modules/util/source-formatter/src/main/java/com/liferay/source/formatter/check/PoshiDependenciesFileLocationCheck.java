@@ -7,9 +7,9 @@ package com.liferay.source.formatter.check;
 
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.source.formatter.check.util.SourceUtil;
 import com.liferay.source.formatter.util.FileUtil;
 import com.liferay.source.formatter.util.SourceFormatterUtil;
 
@@ -145,12 +145,6 @@ public class PoshiDependenciesFileLocationCheck extends BaseFileCheck {
 		}
 	}
 
-	private String _getShortFileName(String fileName) {
-		int pos = fileName.lastIndexOf(StringPool.SLASH);
-
-		return fileName.substring(pos + 1);
-	}
-
 	private synchronized void _populateTestCaseAndDependenciesFileNames()
 		throws Exception {
 
@@ -225,7 +219,7 @@ public class PoshiDependenciesFileLocationCheck extends BaseFileCheck {
 
 				if (!_containsFileName(
 						testCaseFileContent,
-						_getShortFileName(entry.getKey()))) {
+						SourceUtil.getShortFileName(entry.getKey()))) {
 
 					continue;
 				}
@@ -243,7 +237,7 @@ public class PoshiDependenciesFileLocationCheck extends BaseFileCheck {
 
 				if (!_containsFileName(
 						testCaseFileContent,
-						_getShortFileName(entry.getKey()))) {
+						SourceUtil.getShortFileName(entry.getKey()))) {
 
 					continue;
 				}

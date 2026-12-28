@@ -8,6 +8,7 @@ package com.liferay.source.formatter.processor;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.source.formatter.check.util.SourceUtil;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,6 +32,25 @@ public class YMLSourceProcessor extends BaseSourceProcessor {
 	@Override
 	protected String[] doGetIncludes() {
 		return _INCLUDES;
+	}
+
+	@Override
+	protected int getOriginalLineNumber(String content, int lineNumber) {
+		String[] lines = content.split("\n");
+
+		int count = 0;
+
+		for (int i = 0; (i < (lineNumber - 1)) && (i < (lines.length - 1));
+			 i++) {
+
+			if (!_isMergedDashLine(lines[i], lines[i + 1])) {
+				continue;
+			}
+
+			count++;
+		}
+
+		return lineNumber - count;
 	}
 
 	@Override
@@ -114,6 +134,22 @@ public class YMLSourceProcessor extends BaseSourceProcessor {
 		return sb.toString();
 	}
 
+	private boolean _isMergedDashLine(String line, String nextLine) {
+		Matcher matcher = _dashPattern3.matcher(line);
+
+		if (!matcher.matches()) {
+			return false;
+		}
+
+		String leadingSpaces = SourceUtil.getLeadingSpaces(nextLine);
+
+		if (leadingSpaces.length() > line.length()) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private String _preFormatArray(String line) {
 		Matcher matcher = _dashPattern1.matcher(line);
 
@@ -141,5 +177,6 @@ public class YMLSourceProcessor extends BaseSourceProcessor {
 	private static final Pattern _dashPattern1 = Pattern.compile("( *- +)(.+)");
 	private static final Pattern _dashPattern2 = Pattern.compile(
 		"(\\A|\n)( *-)( +-)*\n( +)(.+)");
+	private static final Pattern _dashPattern3 = Pattern.compile(" *-( +-)*");
 
 }
