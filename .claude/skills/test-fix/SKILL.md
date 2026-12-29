@@ -102,7 +102,7 @@ When the run started from a Bug key, there is no Task: the Bug is the ticket of 
 
 Only when the test was fixed (verdict `Bug in portal` or `Outdated test`): the URL of the pull request opened for the fix.
 
-Make a commit, then find the owner of the changed files using `<repo-root>/.github/CODEOWNERS` and invoke the `pr` skill with it as the target repository. When `.github/CODEOWNERS` has no entry for the changed files (Poshi files under `portal-web/test/functional`), target the team named in the `--evidence` file, or ask the user. Override the user's title-only default and pass the body content explicitly so the pull request explains the regression.
+Make a commit, then find the owner of the changed files using `<repo-root>/.github/CODEOWNERS` and invoke the `pr` skill with it as the target repository, or as the reviewing team when the `pr` skill targets `liferay/liferay-portal-ee`. When `.github/CODEOWNERS` has no entry for the changed files (Poshi files under `portal-web/test/functional`), target the team named in the `--evidence` file, or ask the user. Include the `Review` line when the `pr` skill calls for it. Override the user's default of a title only and pass the body content explicitly so the pull request explains the regression.
 
 Use this template. The browse URL on the first line points at the ticket the `pr` skill resolves (the Technical Task subtask, not the parent Task), so reviewers land on the same ticket where the pull request URL is recorded:
 
@@ -155,7 +155,7 @@ Run this step only when the failure identifier is a Bug key. The Bug replaces th
 
 	When skipping and other candidates remain, retry with the next one.
 
-1. Search open pull requests that change the test file or any helper it calls (macros, page objects, fixtures). Search the fork of the team that owns each file and `brianchandotcom/liferay-portal`. A team's fork is `<CODEOWNERS handle without @>/liferay-portal`. When `.github/CODEOWNERS` has no entry for a file (Poshi testcases and macros under `portal-web/test/functional`), search the fork of every team handle in `.github/CODEOWNERS`. Skip a team that has no fork of the repository. Filter on the changed files; `--search` only matches titles and descriptions and misses them:
+1. Search open pull requests that change the test file or any helper it calls (macros, page objects, fixtures). Search the fork of the team that owns each file, `brianchandotcom/liferay-portal`, `brianchandotcom/liferay-portal-ee`, and `liferay/liferay-portal-ee`. A team's fork is `<CODEOWNERS handle without @>/liferay-portal`. When `.github/CODEOWNERS` has no entry for a file (Poshi testcases and macros under `portal-web/test/functional`), search the fork of every team handle in `.github/CODEOWNERS`. Skip a team that has no fork of the repository. Filter on the changed files; `--search` only matches titles and descriptions and misses them:
 
 	```bash
 	gh pr list \
@@ -248,15 +248,15 @@ When that does not point to a single commit, rank candidates: files in the test'
 
 Apply candidate fixes as uncommitted changes; the **Pull Request** step commits them later. For each suspect in ranked order:
 
-1. Read its documented intent — the commit message and diff, the linked `LPD-XXXXX` ticket (summary, issue type, description) when the subject carries one, and the body of the merged pull request that introduced the commit:
+1. Read its documented intent — the commit message and diff, the linked `LPD-XXXXX` ticket (summary, issue type, description) when the subject carries one, and the body of the merged pull request that introduced the commit, searching both `brianchandotcom/liferay-portal` and `brianchandotcom/liferay-portal-ee`:
 
 	```bash
-	gh pr list --json number,title,body --repo brianchandotcom/liferay-portal --search "<sha>" --state merged
+	gh pr list --json number,title,body --repo <fork> --search "<sha>" --state merged
 	```
 
 	Look for explicit references to the failing test or asserted behavior, and for any sign that the change deliberately drops the contract the assertion was checking.
 
-1. Search open pull requests that change the product files of the suspect's hunks, with the `gh pr list` filter from **Claim the Failure**, in the fork of the team that owns each file and in `brianchandotcom/liferay-portal`. When one already changes the same code for this failure, run **Verify an Open Pull Request** and exit instead of writing a second fix.
+1. Search open pull requests that change the product files of the suspect's hunks, with the `gh pr list` filter from **Claim the Failure**, in the fork of the team that owns each file and in `brianchandotcom/liferay-portal`, `brianchandotcom/liferay-portal-ee`, and `liferay/liferay-portal-ee`. When one already changes the same code for this failure, run **Verify an Open Pull Request** and exit instead of writing a second fix.
 
 1. Apply a fix that touches the suspect's hunks. The fix must live inside the diff between `${LAST_PASS_SHA}` and `${FIRST_FAIL_SHA}` — that is the only place the regression can live, and a fix outside that range means the diagnosis is wrong. Never escalate the scope of the fix to force convergence. Adapt the test (`Outdated test`) — including removing, weakening, or `@Ignore`-ing an assertion — only when the offending commit's documentation (subject, linked Jira ticket, or PR body) explicitly states the contract change the assertion was checking; without that documented justification, the assertion is correct and the regression lives in product code (`Bug in portal`).
 
