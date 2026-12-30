@@ -1,6 +1,6 @@
 # Core Infrastructure Revert Resend
 
-Flags a branch that resends a change Core Infrastructure reverted: a ticket key that leads a branch commit subject also appears in a commit by a Core Infrastructure member in the history of the merge base, either a revert of that ticket's commits or a commit under the ticket itself, such as the rework series that replaces a reverted change. A change that Core Infrastructure took back must come back through Core Infrastructure, so a resend passes only when someone in `core-infra.txt` runs pr-check, or when this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`, from which Core Infrastructure forwards it with `ci:forward` after the review.
+Flags a branch that resends a change Core Infrastructure reverted: a ticket key that leads a branch commit subject also appears in a commit by a Core Infrastructure member in the history of the merge base, either a revert of that ticket's commits or a commit under the ticket itself, such as the rework series that replaces a reverted change. A change that Core Infrastructure took back must come back through Core Infrastructure, so a resend passes only when someone in `core-infra.txt` runs pr-check, or when this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal` or `liferay-core-infra/liferay-portal-ee`, from which Core Infrastructure forwards it with `ci:forward` after the review.
 
 ## Match
 
@@ -108,7 +108,7 @@ When `${FINDINGS}` is empty, the branch resends no change that Core Infrastructu
 
 Otherwise, resolve the GitHub login of the person running pr-check with `gh api user --jq '.login'` and check it against the logins in the first column of `core-infra.txt`. The validation passes when that login is in the list. Change the roster in `core-infra.txt`, one member per line, never in this file.
 
-When the login is not in the list, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. The validation passes when the command below prints the commit.
+When the login is not in the list, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. When the **Repository Settings** in `${SKILL_DIR}/SKILL.md` resolve to `master` in `liferay/liferay-portal-ee`, pass `liferay-core-infra/liferay-portal-ee` to `--repo` instead. The validation passes when the command below prints the commit.
 
 ```bash
 HEAD_SHA=$(git rev-parse HEAD)
