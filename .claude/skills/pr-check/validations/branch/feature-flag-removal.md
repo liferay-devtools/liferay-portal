@@ -39,7 +39,7 @@ When `${FINDINGS}` is empty, the branch removes no feature flag, so the validati
 
 Otherwise, resolve the GitHub login of the person running pr-check with `gh api user --jq '.login'` and check it against the logins in the first column of `core-infra.txt` next to `SKILL.md`. The validation passes when that login is in the list. Change the roster in `core-infra.txt`, one member per line, never in this file.
 
-When the login is not in the list, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. When the **Repository Settings** in `${SKILL_DIR}/SKILL.md` resolve to `master` in `liferay/liferay-portal-ee`, pass `liferay-core-infra/liferay-portal-ee` to `--repo` instead. The validation passes when the command below prints the commit.
+When the login is not in the list, check whether this exact commit is the head of an open pull request on `liferay-core-infra/liferay-portal`. When the **Repository Settings** in `${SKILL_DIR}/SKILL.md` resolve to `liferay/liferay-portal-ee`, pass `liferay-core-infra/liferay-portal-ee` to `--repo` instead. The validation passes when the command below prints the commit.
 
 ```bash
 HEAD_SHA=$(git rev-parse HEAD)
